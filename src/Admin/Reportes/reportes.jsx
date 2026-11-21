@@ -18,7 +18,7 @@ function Reportes() {
 
   const cargarDatosReporte = async () => {
     try {
-      const res = await fetch('http://localhost:8081/api/v1/productos');
+      const res = await fetch('/api/v1/productos');
       const data = await res.json();
       const productos = Array.isArray(data) ? data : data.productos ?? [];
 

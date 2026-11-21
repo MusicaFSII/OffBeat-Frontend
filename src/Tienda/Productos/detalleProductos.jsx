@@ -4,7 +4,7 @@ import { CarritoContext } from '../Carrito/Carrito';
 import Accordion from 'react-bootstrap/Accordion';
 import './productos.css';
 
-const url = 'http://localhost:8081/api/v1/productos'
+const url = '/api/v1/productos'
 const url_imagen = 'http://localhost:8081/uploads/productos/';
 
 export default function DetalleProductos() {

@@ -75,7 +75,7 @@ function Compras() {
     }
 
     try {
-      const response = await fetch('http://localhost:8083/api/v1/compras/guardar', {
+      const response = await fetch('/api/v1/compras', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

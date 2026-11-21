@@ -30,7 +30,7 @@ export default function Ordenes() {
 
   const cargarCompras = async () => {
     try {
-      const res = await fetch('http://localhost:8084/api/v1/compras');
+      const res = await fetch('/api/v1/compras');
       const data = await res.json();
       setCompras(Array.isArray(data) ? data : (data.compras ?? []));
     } catch (error) {
@@ -40,7 +40,7 @@ export default function Ordenes() {
 
   const cargarUsuarios = async () => {
     try {
-      const res = await fetch('http://localhost:8082/api/v1/usuarios');
+      const res = await fetch('/api/v1/usuarios');
       const data = await res.json();
       setUsuarios(Array.isArray(data) ? data : (data.usuarios ?? []));
     } catch (error) {

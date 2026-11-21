@@ -19,11 +19,11 @@ function Home() {
   useEffect(() => {
     const cargarProductos = async () => {
       try{
-        const res = await fetch ('http://localhost:8081/api/v1/productos')
+        const res = await fetch ('/api/v1/productos')
         const data = await res.json()
         setProductos(Array.isArray(data) ? data : [])
 
-        const resCategorias = await fetch('http://localhost:8081/api/v1/categorias')
+        const resCategorias = await fetch('/api/v1/categorias')
         const dataCategorias = await resCategorias.json()
         setCategorias(Array.isArray(dataCategorias) ? dataCategorias : [])
 
@@ -170,9 +170,8 @@ function Home() {
           {categorias.map((cat, index) => {
             const numeroFormateado = String(index + 1).padStart(2, '0')
             const claseColor = paletaColores[index % paletaColores.length];
-            const catId = cat.codigoCategoria || cat.id;
             return (
-              <Link to={`/categorias/${cat.id}`} className={`genre-card ${claseColor}`} key={cat.id || `cat-${index}`}>
+              <Link to={`/categorias/${cat.codigo}`} className={`genre-card ${claseColor}`} key={cat.codigo}>
                 <span className="genre-number">
                   {numeroFormateado} / OFFBEAT
                 </span>

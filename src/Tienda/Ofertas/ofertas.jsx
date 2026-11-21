@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-const url = 'http://localhost:8081/api/v1/productos/ofertas'
+const url = '/api/v1/productos/ofertas'
 
 export default function Ofertas() {
   const [productos, setProductos] = useState([]);

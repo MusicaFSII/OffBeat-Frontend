@@ -1,5 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
 import './registroProductos.css';
+
+const CAMPO_ARCHIVO = 'imagen';
 
 const FORM_VACIO = {
   nombre: '',
@@ -16,11 +20,38 @@ export default function ProductosAdmin() {
   const [productos, setProductos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [cargando, setCargando] = useState(true);
-  const [codigo, setCodigo] = useState(null); 
+  const [codigo, setCodigo] = useState(null);
   const [form, setForm] = useState(FORM_VACIO);
+  const [archivo, setArchivo] = useState(null);
+  const [vistaPrevia, setVistaPrevia] = useState('');
+  //estado del modal de mensajes
+  const [showModal, setShowModal] = useState(false);
+  const [modalContent, setModalContent] = useState({
+    title: '',
+    message: '',
+    isSuccess: false,
+    reabrirFormulario: false,
+  });
+  const [productoAEliminar, setProductoAEliminar] = useState(null);
 
-  const url_producto = 'http://localhost:8081/api/v1/productos';
-  const url_categoria = 'http://localhost:8081/api/v1/categorias';
+  const dialogRef = useRef(null);
+  const inputArchivoRef = useRef(null);
+
+  const url_producto = '/api/v1/productos';
+  const url_categoria = '/api/v1/categorias';
+
+  const mostrarModal = (title, message, isSuccess, reabrirFormulario = false) => {
+    setModalContent({ title, message, isSuccess, reabrirFormulario });
+    setShowModal(true);
+  };
+
+  const cerrarModal = () => {
+    setShowModal(false);
+    if (modalContent.reabrirFormulario) {
+      dialogRef.current.showModal();
+    }
+  };
+
 
   const cargarProductos = async () => {
     try {
@@ -52,18 +83,51 @@ export default function ProductosAdmin() {
     cargarTodo();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (vistaPrevia.startsWith('blob:')) URL.revokeObjectURL(vistaPrevia);
+    };
+  }, [vistaPrevia]);
+
   const handleChange = (e) => {
     setForm({ ...form, [e.target.id]: e.target.value });
+  };
+
+  const handleArchivo = (e) => {
+    const file = e.target.files[0];
+    if (!file) {
+      setArchivo(null);
+      setVistaPrevia(form.imagenUrl);
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      e.target.value = '';
+      dialogRef.current.close();
+      mostrarModal('Archivo no valido', 'El archivo debe ser una imagen', false, true);
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      e.target.value = '';
+      dialogRef.current.close();
+      mostrarModal('Archivo muy grande', 'La imagen no puede pesar más de 5 MB', false, true);
+      return;
+    }
+    setArchivo(file);
+    setVistaPrevia(URL.createObjectURL(file));
   };
 
   const abrirAgregar = () => {
     setCodigo(null);
     setForm(FORM_VACIO);
-    document.getElementById('cuadro-ingreso-productos').showModal();
+    setArchivo(null);
+    setVistaPrevia('');
+    dialogRef.current.showModal();
   };
 
   const prepararEdicion = (prod) => {
-    setCodigo(prod.codigo); 
+    setCodigo(prod.codigo);
+    setArchivo(null);
+    setVistaPrevia(prod.imagenUrl || '');
     setForm({
       nombre: prod.nombre || '',
       descripcion: prod.descripcion || '',
@@ -74,12 +138,15 @@ export default function ProductosAdmin() {
       enOferta: prod.enOferta ? 'SÍ' : 'NO',
       porcOferta: prod.porcOferta ?? ''
     });
-    document.getElementById('cuadro-ingreso-productos').showModal();
+    dialogRef.current.showModal();
   };
 
   const limpiarFormulario = () => {
     setCodigo(null);
     setForm(FORM_VACIO);
+    setArchivo(null);
+    setVistaPrevia('');
+    if (inputArchivoRef.current) inputArchivoRef.current.value = '';
   };
 
   const handleSubmit = async (e) => {
@@ -92,43 +159,58 @@ export default function ProductosAdmin() {
 
     const enOferta = form.enOferta === 'SÍ';
 
+    const fd = new FormData();
+    fd.append('nombre', form.nombre);
+    fd.append('descripcion', form.descripcion);
+    fd.append('precio', parseFloat(form.precio));
+    fd.append('stock', parseInt(form.stock, 10) || 0);
+    fd.append('codigoCategoria', form.codigoCategoria);
+    fd.append('enOferta', enOferta);
+    fd.append('porcOferta', enOferta ? parseInt(form.porcOferta, 10) || 0 : 0);
+    if (archivo) fd.append(CAMPO_ARCHIVO, archivo);
+
     try {
       const response = await fetch(url, {
         method: editando ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          nombre: form.nombre,
-          descripcion: form.descripcion,
-          precio: parseFloat(form.precio),
-          stock: parseInt(form.stock, 10) || 0,
-          imagenUrl: form.imagenUrl,
-          enOferta: enOferta,
-          porcOferta: enOferta ? parseInt(form.porcOferta, 10) || 0 : 0,
-          codigoCategoria: form.codigoCategoria
-        }),
+        body: fd
       });
 
+      dialogRef.current.close();
+
       if (response.ok) {
-        alert(editando ? 'Producto actualizado' : 'Producto agregado');
         cargarProductos();
-        document.getElementById('cuadro-ingreso-productos').close();
+        mostrarModal(
+          editando ? 'Producto actualizado' : 'Producto agregado',
+          editando ? 'Producto actualizado exitosamente' : 'Producto agregado exitosamente',
+          true
+        );
       } else if (response.status === 404) {
-        alert('El producto o la categoría no existe');
+        mostrarModal('Error', 'El producto o la categoría no existe', false, true);
+      } else if (response.status === 413) {
+        mostrarModal('Error', 'La imagen es demasiado grande', false, true);
       } else {
         const data = await response.json().catch(() => ({}));
-        alert(data.error || 'Error al guardar el producto');
+        mostrarModal('Error al guardar',data.message || data.error || 'Error al guardar el producto',false,true);
       }
     } catch (error) {
       console.error('Error en la petición: ', error);
-      alert('No se pudo conectar con el servidor');
+      dialogRef.current.close();
+      mostrarModal('Error de Conexión', 'No se pudo conectar con el servidor', false, true);
     }
   };
 
-  const handleEliminar = async (prod) => {
-    const confirmar = window.confirm(`¿Estás seguro de que deseas eliminar el producto "${prod.nombre}"?`);
-    if (!confirmar) return;
+  const handleEliminar = (prod) => {
+    setProductoAEliminar(prod);
+  };
+
+  const cancelarEliminar = () => {
+    setProductoAEliminar(null);
+  };
+
+  //se ejecuta al confirmar en el modal
+  const confirmarEliminar = async () => {
+    const prod = productoAEliminar;
+    setProductoAEliminar(null);
 
     try {
       const response = await fetch(
@@ -137,16 +219,16 @@ export default function ProductosAdmin() {
       );
 
       if (response.ok) {
-        alert('Producto eliminado correctamente');
         cargarProductos();
+        mostrarModal('Producto eliminado', 'Producto eliminado correctamente', true);
       } else if (response.status === 404) {
-        alert('El producto no existe');
+        mostrarModal('Error', 'El producto no existe', false);
       } else {
-        alert('Error al eliminar el producto');
+        mostrarModal('Error', 'Error al eliminar el producto', false);
       }
     } catch (error) {
       console.error('Hubo un error tratando de eliminar el producto', error);
-      alert('No se pudo conectar con el servidor');
+      mostrarModal('Error de Conexión', 'No se pudo conectar con el servidor', false);
     }
   };
 
@@ -219,7 +301,7 @@ export default function ProductosAdmin() {
             Agregar producto
           </button>
 
-          <dialog id="cuadro-ingreso-productos" onClose={limpiarFormulario}>
+          <dialog id="cuadro-ingreso-productos" ref={dialogRef} onClose={limpiarFormulario}>
             <form className="cuadro-registro" id="forma-ingreso-productos" onSubmit={handleSubmit}>
               <h3>{codigo ? 'EDITAR PRODUCTO' : 'INGRESO DE PRODUCTOS'}</h3>
 
@@ -243,8 +325,24 @@ export default function ProductosAdmin() {
                 ))}
               </select>
 
-              <label htmlFor="imagenUrl">Imagen (URL): </label>
-              <input type="text" id="imagenUrl" value={form.imagenUrl} onChange={handleChange} />
+              <label htmlFor="imagen">Imagen: </label>
+              <input
+                type="file"
+                id="imagen"
+                accept="image/*"
+                ref={inputArchivoRef}
+                onChange={handleArchivo}
+              />
+
+              {vistaPrevia && (
+                <img
+                  src={vistaPrevia}
+                  alt="Vista previa"
+                  width="100"
+                  height="100"
+                  style={{ objectFit: 'cover', marginTop: '10px' }}
+                />
+              )}
 
               <label htmlFor="enOferta">¿en oferta?: </label>
               <select id="enOferta" value={form.enOferta} onChange={handleChange} required>
@@ -268,7 +366,7 @@ export default function ProductosAdmin() {
                   type="button"
                   className="btn button-eliminar-producto"
                   id="btn-cerrar-cuadro"
-                  onClick={() => document.getElementById('cuadro-ingreso-productos').close()}
+                  onClick={() => dialogRef.current.close()}
                 >
                   Cancelar
                 </button>
@@ -277,6 +375,44 @@ export default function ProductosAdmin() {
           </dialog>
         </div>
       </div>
+
+      {/*modal de confirmacion para eliminar */}
+      <Modal show={productoAEliminar !== null} onHide={cancelarEliminar} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Eliminar Producto</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="text-start">
+          <p>¿Estás seguro de que deseas eliminar el producto "{productoAEliminar?.nombre}"?</p>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button variant="secondary" onClick={cancelarEliminar}>
+            Cancelar
+          </Button>
+          <Button variant="danger" onClick={confirmarEliminar}>
+            Eliminar
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/*modal para mensajes de exito y error */}
+      <Modal show={showModal} onHide={cerrarModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>{modalContent.title}</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="text-start">
+          <p>{modalContent.message}</p>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button className="button-editar-producto" onClick={cerrarModal}>
+            Aceptar
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      
     </div>
   );
 }

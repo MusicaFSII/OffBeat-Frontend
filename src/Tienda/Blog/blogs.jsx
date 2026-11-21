@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import Card from 'react-bootstrap/Card';
 import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
 import { useLocation } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import './blog.css'
 
-const url_blog = "http://localhost:8083/api/v1/blogs";
-const url_imagen =  "http://localhost:8083/uploads/blogs/";
+const url_blog = "/api/v1/blogs";
+const url_imagen =  "http://localhost:8084/uploads/blogs/";
 
 export default function Blog() {
   const location = useLocation();
@@ -24,6 +25,24 @@ export default function Blog() {
 
   const [tituloEditado, setTituloEditado] = useState('');
   const [contenidoEditado, setContenidoEditado] = useState('');
+
+  //estado del modal de mensajes
+  const [showModal, setShowModal] = useState(false);
+  const [modalContent, setModalContent] = useState({
+    title: '',
+    message: '',
+    isSuccess: false,
+  });
+  const [blogAEliminar, setBlogAEliminar] = useState(null);
+
+  const mostrarModal = (title, message, isSuccess) => {
+    setModalContent({ title, message, isSuccess });
+    setShowModal(true);
+  };
+
+  const cerrarModal = () => {
+    setShowModal(false);
+  };
 
   const limpiarFormulario = () => {
     setBlogEditable(null);
@@ -53,7 +72,10 @@ export default function Blog() {
   /*------------CREAR BLOGS------------*/
   const controlCrear = async (e) => {
     e.preventDefault();
-    if (!imagen) return alert("Por favor, selecciona una imagen.");
+    if (!imagen){
+      mostrarModal('Imagen requerida', 'Por favor, selecciona una imagen.', false);
+      return; 
+    }
 
     try {
       const formData = new FormData();
@@ -69,14 +91,15 @@ export default function Blog() {
       if (res.ok) {
         const creado = await res.json();
         setBlogs([...blogs, creado]);
-        alert('¡Blog creado con éxito!');
         limpiarFormulario();
+        mostrarModal('Blog creado', '¡Blog creado con éxito!', true);
       } else {
-        alert('No se pudo crear el blog');
+        mostrarModal('Error', 'No se pudo crear el blog', false);
       }
 
     } catch (err) {
       console.error('Error al crear el blog', err);
+      mostrarModal('Error de Conexion', 'No se pudo conectar con el servidor', false);
     }
   };
 
@@ -107,35 +130,89 @@ export default function Blog() {
       if(res.ok){
         const actualizado = await res.json();
         setBlogs(blogs.map((b) => (b.codigo === actualizado.codigo ? actualizado : b)));
-        alert('Blog actualizado con éxito');
         limpiarFormulario();
+        mostrarModal('Blog actualizado', 'Blog actualizado con éxito', true);
       }else{
-        alert('No se pudo actualizar el blog');
+        mostrarModal('Error', 'No se pudo actualizar el blog', false);
       }
     } catch (error) {
       console.log('Ha ocurrido un error actualizando el blog', error);
+      mostrarModal('Error de Conexion', 'No se pudo conectar con el servidor', false);
     }
   };
 
   /*------------ELIMINAR BLOGS------------*/
-  const controlELiminar = async (codigo) =>{
-    if(!window.confirm('¿estás seguro que quieres eliminar el blog?')) return;
+  //abre el modal de confirmacion
+  const controlELiminar = (blog) => {
+    setBlogAEliminar(blog);
+  };
+
+  const cancelarEliminar = () => {
+    setBlogAEliminar(null);
+  };
+
+  const confirmarEliminar = async () =>{
+    const codigo = blogAEliminar.codigo;
+    setBlogAEliminar(null);
 
     try{
       const res = await fetch(`${url_blog}/eliminar/${codigo}`, {
         method: 'DELETE',
       });
 
-      if(red.ok){
-        alert("El blog ha sido eliminado");
+      if(res.ok){
         setBlogs(blogs.filter((b) => b.codigo !== codigo));
+        mostrarModal('Blog eliminado', 'El blog ha sido eliminado', true);
       }else{
-        alert(data.error || "No se pudo eliminar el blog")
+        const data = await res.json().catch(() => ({}));
+        mostrarModal('Error', data.error || 'No se pudo eliminar el blog', false);
       }
     }catch(error){
       console.log("Error al eliminar el blog", error)
+      mostrarModal('Error de Conexion', 'No se pudo conectar con el servidor', false);
     }
   }
+
+  const modales = (
+    <>
+      {/*modal de confirmacion para eliminar */}
+      <Modal show={blogAEliminar !== null} onHide={cancelarEliminar} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Eliminar Blog</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="text-start">
+          <p>¿Estás seguro que quieres eliminar el blog "{blogAEliminar?.titulo}"?</p>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button variant="secondary" onClick={cancelarEliminar}>
+            Cancelar
+          </Button>
+          <Button variant="danger" onClick={confirmarEliminar}>
+            Eliminar
+          </Button>
+        </Modal.Footer>
+      </Modal>
+
+      {/*modal para mensajes de exito y error */}
+      <Modal show={showModal} onHide={cerrarModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>{modalContent.title}</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="text-start">
+          <p>{modalContent.message}</p>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button variant="primary" onClick={cerrarModal}>
+            Aceptar
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
 
   if (cargando) {
     return <div style={{ padding: '20px' }}>Cargando blogs...</div>;
@@ -143,48 +220,51 @@ export default function Blog() {
 
   if ((modo === 'crear' || modo === 'editar') && esAdmin) {
     return (
-      <div className="creacion-blog">
-        <h3>{modo === 'crear' ? 'Creación de blog' : `Editando: ${blogEditable?.codigo}`}</h3>
+      <>
+        <div className="creacion-blog">
+          <h3>{modo === 'crear' ? 'Creación de blog' : `Editando: ${blogEditable?.codigo}`}</h3>
 
-        <form onSubmit={modo === 'crear' ? controlCrear : guardarCambios}>
-          <div style={{ marginBottom: '15px' }}>
-            <label>Título:</label>
-            <input type="text" value={modo === 'crear' ? titulo : tituloEditado} onChange={e => modo === 'crear' ? setTitulo(e.target.value) : setTituloEditado(e.target.value)} style={{ width: '100%', padding: '8px', color: '#000' }} required />
-          </div>
+          <form onSubmit={modo === 'crear' ? controlCrear : guardarCambios}>
+            <div style={{ marginBottom: '15px' }}>
+              <label>Título:</label>
+              <input type="text" value={modo === 'crear' ? titulo : tituloEditado} onChange={e => modo === 'crear' ? setTitulo(e.target.value) : setTituloEditado(e.target.value)} style={{ width: '100%', padding: '8px', color: '#000' }} required />
+            </div>
 
-          <div style={{ marginBottom: '15px' }}>
-            <label>Contenido:</label>
-            <textarea 
-              value={modo === 'crear' ? contenido : contenidoEditado} 
-              onChange={e => modo === 'crear' ? setContenido(e.target.value) : setContenidoEditado(e.target.value)} 
-              rows="5" 
-              style={{ width: '100%', padding: '8px', color: '#000' }}
-              required 
-            />
-          </div>
+            <div style={{ marginBottom: '15px' }}>
+              <label>Contenido:</label>
+              <textarea 
+                value={modo === 'crear' ? contenido : contenidoEditado} 
+                onChange={e => modo === 'crear' ? setContenido(e.target.value) : setContenidoEditado(e.target.value)} 
+                rows="5" 
+                style={{ width: '100%', padding: '8px', color: '#000' }}
+                required 
+              />
+            </div>
 
-          <div style={{ marginBottom: '20px' }}>
-            <label>Imagen:</label>
-            <input type="file" accept="image/*" onChange={(e) => setImagen(e.target.files[0])} 
-              style={{ width: '100%' }} required={modo === 'crear'} />
-          </div>
+            <div style={{ marginBottom: '20px' }}>
+              <label>Imagen:</label>
+              <input type="file" accept="image/*" onChange={(e) => setImagen(e.target.files[0])} 
+                style={{ width: '100%' }} required={modo === 'crear'} />
+            </div>
 
-          <Button type="submit" variant={modo === 'crear' ? 'primary' : 'success'} style={{ marginRight: '10px' }}>
-            {modo === 'crear' ? 'Publicar' : 'Guardar Cambios'}
-          </Button>
+            <Button type="submit" variant={modo === 'crear' ? 'primary' : 'success'} style={{ marginRight: '10px' }}>
+              {modo === 'crear' ? 'Publicar' : 'Guardar Cambios'}
+            </Button>
 
-          <Button type="button" variant="secondary" onClick={() => {
-            setBlogEditable(null);
-            setModo('lista');
-            setTitulo('');
-            setContenido('');
-            setImagen(null);
-          }}>
-            Cancelar
-          </Button>
+            <Button type="button" variant="secondary" onClick={() => {
+              setBlogEditable(null);
+              setModo('lista');
+              setTitulo('');
+              setContenido('');
+              setImagen(null);
+            }}>
+              Cancelar
+            </Button>
 
-        </form>
-      </div>
+          </form>
+        </div>
+        {modales}
+      </>
     );
   }
 
@@ -220,7 +300,7 @@ export default function Blog() {
                         Editar
                       </Button>
                     
-                      <Button variant="danger" onClick={() => controlELiminar(blog.codigo)}>
+                      <Button variant="danger" onClick={() => controlELiminar(blog)}>
                         Eliminar
                       </Button>
                     </div>
@@ -229,6 +309,7 @@ export default function Blog() {
           ))}
         </div>
       )}
+      {modales}
     </div> 
   );
 } 
