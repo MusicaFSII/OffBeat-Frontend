@@ -205,3 +205,23 @@
   border-color: var(--brick);
   color: var(--cream);
 }
+
+.cart-button {
+  position: relative; /* necesario para posicionar la insignia */
+}
+
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background-color: #dc3545;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}

@@ -112,7 +112,7 @@ function Login() {
           <div className="perfil_banner">
             <div className="perfil_info">
               <span>Bienvenido/a</span>
-              <h3>{(usuario.correo).toUpperCase()}</h3>
+              <h3>{`${usuario.nombre} ${usuario.apellido}`.toUpperCase()}</h3>
             </div>
           </div>
 
