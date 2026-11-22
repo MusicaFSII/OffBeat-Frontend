@@ -21,7 +21,9 @@ export default defineConfig({
       '/api/v1/compras': 'http://localhost:8083',
       '/api/v1/productos': 'http://localhost:8081',
       '/api/v1/categorias': 'http://localhost:8081',
-      '/api/v1/blogs': 'http://localhost:8084'
+      '/api/v1/blogs': 'http://localhost:8084',
+      '/uploads/blogs': 'http://localhost:8084',
+      '/uploads': 'http://localhost:8081'
     },
     watch: {
       usePolling: true,

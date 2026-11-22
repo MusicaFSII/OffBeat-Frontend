@@ -5,7 +5,6 @@ import Accordion from 'react-bootstrap/Accordion';
 import './productos.css';
 
 const url = '/api/v1/productos'
-const url_imagen = 'http://localhost:8081/uploads/productos/';
 
 export default function DetalleProductos() {
   const { codigo } = useParams();
@@ -36,7 +35,7 @@ export default function DetalleProductos() {
   if (cargando) return <div className="text-center p-5">Cargando producto...</div>;
   if (error || !producto) return <div className="text-center p-5">{error || 'Producto no encontrado.'}</div>;
   
-  const imagen = `${url_imagen}${producto.imagenUrl}`;
+  const imagen = producto.imagenUrl;
   const enOferta = producto.enOferta === true && producto.porcOferta > 0;
   const precioNeto = producto.precioFinal - producto.precioIva;
   

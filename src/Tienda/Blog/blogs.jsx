@@ -7,7 +7,6 @@ import { Link } from 'react-router-dom';
 import './blog.css'
 
 const url_blog = "/api/v1/blogs";
-const url_imagen =  "http://localhost:8084/uploads/blogs/";
 
 export default function Blog() {
   const location = useLocation();
@@ -287,7 +286,7 @@ export default function Blog() {
             <div key={blog.codigo}>
               <Link to={`/blogs/${blog.codigo}`}>
               <Card className="estructura-blogs-inicio" >
-                <Card.Img src={`${url_imagen}${blog.imagen}`} className="tamano-imagen-blog"/>
+                <Card.Img src={blog.imagen} className="tamano-imagen-blog"/>
                 <div>
                   <Card.Title className="titulo-blog">{blog.titulo}</Card.Title>
                 </div>
