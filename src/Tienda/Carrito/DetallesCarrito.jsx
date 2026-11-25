@@ -5,7 +5,7 @@ import './carrito.css'
 
 export default function CarritoPage() {
 
-  const { carrito, eliminarProducto, totalProductos, costoTotal, limpiarCarrito } = useContext(CarritoContext);
+  const { carrito, eliminarProducto, aumentarCantidad, disminuirCantidad, totalProductos, costoTotal, limpiarCarrito } = useContext(CarritoContext);
 
   return (
     <div className="container my-5" style={{ minHeight: '60vh' }}>
@@ -54,7 +54,25 @@ export default function CarritoPage() {
                         </td>
                         <td className="fw-semibold text-dark">{item.nombre}</td>
                         <td className="text-center">
-                          <span className="badge bg-secondary fs-6 px-3">{item.cantidad}</span>
+                          <div className="d-inline-flex align-items-center gap-2">
+                            <button
+                              className="btn btn-outline-secondary btn-sm"
+                              onClick={() => disminuirCantidad(item.id)}
+                              disabled={item.cantidad <= 1}
+                              aria-label="Disminuir cantidad"
+                            >
+                              −
+                            </button>
+                              <span className="fw-semibold px-2">{item.cantidad}</span>
+                              <button
+                                className="btn btn-outline-secondary btn-sm"
+                                onClick={() => aumentarCantidad(item.id)}
+                                disabled={item.cantidad >= (item.stock ?? Infinity)}
+                                aria-label="Aumentar cantidad"
+                              >
+                                +
+                              </button>
+                          </div>
                         </td>
                         <td>${item.precio.toLocaleString('es-CL')}</td>
                         <td className="fw-bold text-primary">

@@ -1,15 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { BsCart2, BsPersonCircle, BsBoxArrowRight } from "react-icons/bs";
 import { googleLogout } from '@react-oauth/google';
 import Logo from '../../assets/logo.png';
 import { obtenerUsuario } from '../../roles';
+import { CarritoContext } from '../Carrito/Carrito';
 import './navbar.css';
 
 function NavigationBar() {
   const location = useLocation(); //hace que se vuelva a leer la sesion en cada cambio de pagina
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState(obtenerUsuario());
+  const { totalProductos } = useContext(CarritoContext);
 
   useEffect(() => {
     setUsuario(obtenerUsuario());
@@ -78,8 +80,13 @@ function NavigationBar() {
           )}
 
           <Link to="/carrito" className="cart-button">
-            <BsCart2 size={19}/>
+            <BsCart2 size={19} />
             <span>Carrito</span>
+            {totalProductos > 0 && (
+              <span className="cart-badge">
+                {totalProductos > 99 ? '99+' : totalProductos}
+              </span>
+            )}
           </Link>
         </div>
       </nav>

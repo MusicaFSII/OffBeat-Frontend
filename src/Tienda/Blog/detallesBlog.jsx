@@ -3,8 +3,7 @@ import { useParams } from 'react-router-dom';
 import Card from 'react-bootstrap/Card';
 import './blog.css'
 
-const url_blog = "http://localhost:8084/api/v1/blogs";
-const url_imagen = "http://localhost:8084/uploads/blogs/";
+const url_blog = "/api/v1/blogs";
 
 export default function detallesBlog() {
   const {codigo_blog} = useParams();
@@ -41,7 +40,7 @@ export default function detallesBlog() {
     <div>
       <div>
         <Card className="separacion-titulo-parrafo">
-          <Card.Img src={`${url_imagen}${blog.imagen}`} className="tamano-imagen-blog-detalle" />
+          <Card.Img src={blog.imagen} className="tamano-imagen-blog-detalle" />
           <div className="contenido-texto-blog">
             <Card.Title className="titulo-blog-detalle">{blog.titulo}</Card.Title>
             <div className="parrafo-posicion-tamano">

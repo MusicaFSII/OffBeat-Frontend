@@ -23,6 +23,7 @@ function Login() {
 
   //guarda la sesion y manda al usuario a la pagina de su rol (lo usan los dos logins)
   const iniciarSesion = (usuarioLogueado) => {
+    localStorage.setItem('token', usuarioLogueado.token);
     localStorage.setItem('usuario', JSON.stringify(usuarioLogueado));
     setUsuario(usuarioLogueado);
     navigate(rutaInicio(usuarioLogueado.rol));
@@ -87,6 +88,7 @@ function Login() {
   const logout = () => {
     googleLogout();
     localStorage.removeItem('usuario');
+    localStorage.removeItem('token');
     setUsuario(null);
     setCorreo('');
     setcontrasena('');
@@ -112,7 +114,7 @@ function Login() {
           <div className="perfil_banner">
             <div className="perfil_info">
               <span>Bienvenido/a</span>
-              <h3>{(usuario.correo).toUpperCase()}</h3>
+              <h3>{`${usuario.nombre} ${usuario.apellido}`.toUpperCase()}</h3>
             </div>
           </div>
 
