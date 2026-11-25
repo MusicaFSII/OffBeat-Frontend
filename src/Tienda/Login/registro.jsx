@@ -20,7 +20,8 @@ function Registro() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(datos),
             });
-            const data = await response.json();
+            const text = await response.text();
+            const data = text ? JSON.parse(text) : {};  
             console.log(data);
 
             if(response.ok) {

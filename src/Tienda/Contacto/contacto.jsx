@@ -57,9 +57,9 @@ function Contacto() {
   };
 
   const tarjetasInfo = [
-    { titulo: "Telefono", texto: "Proximamente", icono: <BsPhone/>  },
-    { titulo: "Email", texto: "Proximamente", icono: <BsEnvelopeAt/> },
-    { titulo: "Direccion", texto: "Proximamente", icono: <BsPinMapFill/> }
+    { titulo: "Telefono", texto: "(2) 2354 0700", icono: <BsPhone/>  },
+    { titulo: "Email", texto: "offbeat@gmail.com", icono: <BsEnvelopeAt/> },
+    { titulo: "Direccion", texto: "Froilán Roa 7107, La Florida, Santiago", icono: <BsPinMapFill/> }
   ];
 
   return (

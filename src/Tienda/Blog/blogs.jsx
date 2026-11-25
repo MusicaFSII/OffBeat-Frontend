@@ -284,7 +284,7 @@ export default function Blog() {
         <div>
           {blogs.map((blog) => (
             <div key={blog.codigo}>
-              <Link to={`/blogs/${blog.codigo}`}>
+              <Link to={`/blogs/${blog.codigo}`} className="link-blog">
               <Card className="estructura-blogs-inicio" >
                 <Card.Img src={blog.imagen} className="tamano-imagen-blog"/>
                 <div>

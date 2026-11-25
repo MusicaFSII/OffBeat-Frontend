@@ -1,85 +1,149 @@
-.main-blog{
-    display: flex !important;
-    width: 700px;
-    max-width: 100%;
-    margin-top: 50px;
-    margin-bottom: 50px;
-    margin-left: 220px;
-    margin-right: 220px;
-    align-items:flex-start
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+/* ---------- Variables ---------- */
+:root {
+    --color-texto: #FFF3CF;
+    --color-fondo-tarjeta: #1f1f1f;
 }
 
-.titulo-blog{
-    object-fit:contain;
-    display: flex !important;
-    margin-top: 180px !important;
-    margin-left: 70px;
-    margin-bottom: 50px;
-    font-size: 50px !important;
+.titulo-pagina,
+.titulo-blog,
+.titulo-blog-detalle,
+.parrafo-posicion-tamano {
+    font-family: 'Inter', system-ui, sans-serif;
 }
 
-.titulo-blog-detalle{
-    object-fit:contain;
-    display: flex !important;
-    align-self: center !important;
-    font-size: 50px !important;
-    margin-left: 80px;
+/* ---------- Página de lista ---------- */
+.titulo-pagina {
+    margin: 30px 0 10px 30px;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--color-texto);
 }
 
-.estructura-blogs-inicio{
+.button-crear-blog {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    margin-bottom: 20px;
+}
+
+.estructura-blogs-inicio {
     display: flex !important;
     flex-direction: row !important;
+    align-items: center;
+    gap: 30px;
+    max-width: 1000px;
+    margin: 30px auto 0 auto;
+    padding: 20px;
+    background-color: var(--color-fondo-tarjeta) !important;
+    color: var(--color-texto);
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.estructura-blogs-inicio:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.tamano-imagen-blog {
+    width: 380px !important;
+    max-width: 45%;
+    height: 250px !important;
+    object-fit: cover;
+    border-radius: 8px;
+    margin: 0 !important;
+}
+
+.titulo-blog {
+    display: block !important;
+    margin: 0 !important;
+    font-size: 2rem !important;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-texto) !important;
+    word-break: break-word;
+}
+
+/* Quita el subrayado del Link */
+.link-blog,
+a:has(.estructura-blogs-inicio) {
+    text-decoration: none !important;
+    color: inherit;
+}
+
+.separacion-botones-admin {
+    display: flex;
     gap: 10px;
-    margin-left: 100px;
-    margin-right: 100px;
-    margin-top: 50px;
+    max-width: 1000px;
+    margin: 10px auto 0 auto;
+    padding: 0 20px;
 }
 
-.tamano-imagen-blog{
-    object-fit:contain;
-    height: 400px !important;
-    width: 600px !important;
-    margin-left: 20px;
-}
-
-.tamano-imagen-blog-detalle{
-    object-fit:contain;
-    align-self: center !important;
-    height: 700px !important;
-    width: 900px !important;
-}
-
-.titulo-pagina{
-    margin-top: 30px;
-    margin-left: 30px;
-    
-}
-
-.contenido-separado{
+/* ---------- Página de detalle ---------- */
+.separacion-titulo-parrafo {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    align-items: center;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: var(--color-fondo-tarjeta) !important;
+    color: var(--color-texto);
+    border: none !important;
+    border-radius: 12px;
+    text-align: left;
 }
 
-.separacion-botones-admin{
-    display: flex;
-    gap: 10px;
-    margin-left: 100px;
-    margin-top: 10px;
+.tamano-imagen-blog-detalle {
+    width: 100% !important;
+    max-width: 900px;
+    height: auto !important;
+    max-height: 500px;
+    object-fit: cover;
+    border-radius: 12px;
 }
 
-.parrafo-posicion-tamano{
-    display: flex;
-    flex-direction: column; 
-    margin-top: 40px;
-    margin-left: 40px;
-    margin-right: 40px;
-    font-size: 30px;
+.contenido-texto-blog {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
 }
 
-.separacion-titulo-parrafo{
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start; 
-  text-align: left;
+.titulo-blog-detalle {
+    display: block !important;
+    margin: 30px 0 20px 0 !important;
+    font-size: 2.5rem !important;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-texto) !important;
+}
+
+.parrafo-posicion-tamano {
+    margin: 0 !important;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--color-texto);
+    text-align: left;
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+/* ---------- Formulario de creación/edición ---------- */
+.creacion-blog {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 20px;
+    color: var(--color-texto);
+}
+
+.creacion-blog label {
+    color: var(--color-texto);
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
 }

@@ -6,6 +6,23 @@ import { useNavigate } from 'react-router-dom';
 import { GoogleLogin, googleLogout } from '@react-oauth/google';
 import { rutaInicio } from '../../roles';
 
+const leerJson = async (response) => {
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
+};
+
+const tokenVencido = (token) => {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return !payload.exp || payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+};
+
 function Login() {
   const [correo, setCorreo] = useState('');
   const [contrasena, setcontrasena] = useState('');
@@ -13,12 +30,19 @@ function Login() {
   const [usuario, setUsuario] = useState(null);
   const navigate = useNavigate();
 
-//verifica si hay un usuario guardado
+  //verifica si hay un usuario guardado (y si su sesion sigue vigente)
   useEffect(() => {
     const usuarioGuardado = localStorage.getItem('usuario');
-    if (usuarioGuardado) {
-      setUsuario(JSON.parse(usuarioGuardado));
+    const token = localStorage.getItem('token');
+    if (!usuarioGuardado) return;
+
+    if (!token || tokenVencido(token)) {
+      localStorage.removeItem('usuario');
+      localStorage.removeItem('token');
+      setError("Tu sesion expiro, inicia sesion nuevamente");
+      return;
     }
+    setUsuario(JSON.parse(usuarioGuardado));
   }, []);
 
   //guarda la sesion y manda al usuario a la pagina de su rol (lo usan los dos logins)
@@ -46,7 +70,7 @@ function Login() {
         body: JSON.stringify({ correo, contrasena }),
       });
 
-      const data = await response.json();
+      const data = await leerJson(response);
 
       if (response.ok) {
         iniciarSesion(data);
@@ -58,9 +82,13 @@ function Login() {
     }
   };
 
-   //login con google: manda el token al backend para que lo valide
   const loginGoogle = async (credentialResponse) => {
     setError("");
+
+    if (!credentialResponse?.credential) {
+      setError("No se pudo iniciar sesion con Google");
+      return;
+    }
 
     try {
       const response = await fetch('/api/v1/usuarios/login/google', {
@@ -69,10 +97,12 @@ function Login() {
         body: JSON.stringify({ credential: credentialResponse.credential }),
       });
 
-      const data = await response.json();
+      const data = await leerJson(response);
 
       if (response.ok) {
         iniciarSesion(data);
+      } else if (response.status === 404) {
+        setError(data.error || 'Esta cuenta de Google no esta registrada. Registrate primero con el mismo correo');
       } else {
         setError(data.error || 'No se pudo iniciar sesion con Google');
       }
