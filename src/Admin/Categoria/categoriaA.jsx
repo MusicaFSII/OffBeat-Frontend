@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
 import './categoriaA.css';
 
 export default function CategoriasAdmin() {
@@ -6,8 +8,29 @@ export default function CategoriasAdmin() {
   const [cargando, setCargando] = useState(true);
   const [nombreCategoria, setNombreCategoria] = useState('');
   const [codigo, setCodigo] = useState(null); 
+  //estado del modal de mensajes
+  const [showModal, setShowModal] = useState(false);
+  const [modalContent, setModalContent] = useState({
+    title: '',
+    message: '',
+    isSuccess: false,
+    reabrirFormulario: false,
+  });
+  const [categoriaAEliminar, setCategoriaAEliminar] = useState(null);
 
-  const url_categoria = 'http://localhost:8081/api/v1/categorias';
+  const url_categoria = '/api/v1/categorias';
+
+  const mostrarModal = (title, message, isSuccess, reabrirFormulario = false) => {
+    setModalContent({ title, message, isSuccess, reabrirFormulario });
+    setShowModal(true);
+  };
+
+  const cerrarModal = () => {
+    setShowModal(false);
+    if (modalContent.reabrirFormulario) {
+      document.getElementById('cuadro-ingreso-categorias').showModal();
+    }
+  };
 
   const cargarCategorias = async () => {
     try {
@@ -64,45 +87,62 @@ export default function CategoriasAdmin() {
         body: JSON.stringify({ nombre: nombreCategoria }),
       });
 
+      document.getElementById('cuadro-ingreso-categorias').close();
+
       if (response.ok) {
-        alert(editando ? 'Categoría actualizada exitosamente' : 'Categoría agregada exitosamente');
         cargarCategorias();
-        document.getElementById('cuadro-ingreso-categorias').close();
+        mostrarModal(
+          editando ? 'Categoria actualizada' : 'Categoria agregada',
+          editando
+            ? 'Categoria actualizada exitosamente'
+            : 'Categoria agregada exitosamente',
+          true
+        );
       } else if (response.status === 404) {
-        alert('La categoría no existe');
+        mostrarModal('Error', 'La categoria no existe', false, true);
       } else {
         const data = await response.json().catch(() => ({}));
-        alert(data.error || 'Error al guardar la categoría');
+        mostrarModal(
+          'Error al guardar', data.error || 'Error al guardar la categoria', false, true);
       }
     } catch (error) {
       console.error('Error en la petición:', error);
-      alert('No se pudo conectar con el servidor');
+      document.getElementById('cuadro-ingreso-categorias').close();
+      mostrarModal('Error de Conexion', 'No se pudo conectar con el servidor', false, true);
     }
   };
 
-  const handleEliminar = async(cat) => {
-    const confirmado = window.confirm(`¿Eliminar la categoría "${cat.nombre}"?`)
-    if(!confirmado) return;
+  const handleEliminar = (cat) => {
+    setCategoriaAEliminar(cat);
+  }
+
+  const cancelarEliminar = () => {
+    setCategoriaAEliminar(null);
+  };
+
+  const confirmarEliminar = async () => {
+    const cat = categoriaAEliminar;
+    setCategoriaAEliminar(null);
 
     try {
       const response = await fetch(
         `${url_categoria}/eliminar/${encodeURIComponent(cat.codigo)}`,
-        {method: 'DELETE'}
+        { method: 'DELETE' }
       );
 
-      if (response.ok){
-        alert('Categoría eliminada exitosamente');
+      if (response.ok) {
         cargarCategorias();
-      } else if (response.status === 404){
-        alert('La categoría no existe');
-      } else{
-        alert('No se pudo eliminar la categoría');
+        mostrarModal('Categoria eliminada', 'Categoria eliminada exitosamente', true);
+      } else if (response.status === 404) {
+        mostrarModal('Error', 'La categoria no existe', false);
+      } else {
+        mostrarModal('Error', 'No se pudo eliminar la categoria', false);
       }
     } catch (error) {
-      console.error('Error al eliminar categoría: ',error);
-      alert('No se pudo conectar con el servidor');
+      console.error('Error al eliminar categoría: ', error);
+      mostrarModal('Error de Conexion', 'No se pudo conectar con el servidor', false);
     }
-  }
+  };
 
   return (
     <div className="container-fluid flex-grow-1 p-0">
@@ -177,6 +217,43 @@ export default function CategoriasAdmin() {
           </dialog>
         </div>
       </div>
+      
+      {/*modal de confirmacion para eliminar */}
+      <Modal show={categoriaAEliminar !== null} onHide={cancelarEliminar} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Eliminar Categoria</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="text-start">
+          <p>¿Eliminar la categoría "{categoriaAEliminar?.nombre}"?</p>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button variant="secondary" onClick={cancelarEliminar}>
+            Cancelar
+          </Button>
+          <Button variant="danger" onClick={confirmarEliminar}>
+            Eliminar
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      
+      {/*modal para mensajes de exito y error */}
+      <Modal show={showModal} onHide={cerrarModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>{modalContent.title}</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body className="text-start">
+          <p>{modalContent.message}</p>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button className="btn_editar" onClick={cerrarModal}>
+            Aceptar
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 }

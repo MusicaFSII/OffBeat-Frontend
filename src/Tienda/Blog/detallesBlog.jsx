@@ -3,8 +3,8 @@ import { useParams } from 'react-router-dom';
 import Card from 'react-bootstrap/Card';
 import './blog.css'
 
-const url_blog = "http://localhost:8083/api/v1/blogs";
-const url_imagen = "http://localhost:8083/uploads/blogs/";
+const url_blog = "http://localhost:8084/api/v1/blogs";
+const url_imagen = "http://localhost:8084/uploads/blogs/";
 
 export default function detallesBlog() {
   const {codigo_blog} = useParams();

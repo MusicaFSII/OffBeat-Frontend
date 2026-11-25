@@ -13,14 +13,14 @@ function HistorialCompra() {
   useEffect(() => {
     const obtenerDatos = async () => {
       try {
-        const responseUsuario = await fetch(`/api/usuarios/${id}`);
+        const responseUsuario = await fetch(`/api/v1/usuarios/${id}`);
         const dataUsuario = await responseUsuario.json();
 
         if (responseUsuario.ok) {
           setUsuario(dataUsuario);
         }
 
-        const responseCompras = await fetch(`/api/compras/usuario/${id}`);
+        const responseCompras = await fetch(`/api/v1/compras/usuario/${id}`);
         const dataCompras = await responseCompras.json();
 
         if (responseCompras.ok) {
