@@ -20,6 +20,7 @@ import Compras from './Tienda/Comprar/compras';
 import CompraExito from './Tienda/Comprar/compraExito';
 import CompraFallo from './Tienda/Comprar/compraFallo';
 import Ofertas from './Tienda/Ofertas/ofertas';
+import ComprasCliente from './Tienda/MisCompras/ComprasCliente';
 import Login from './Tienda/Login/login';
 import Registro from './Tienda/Login/registro';
 
@@ -62,6 +63,7 @@ function App() {
               <Route path="/ofertas" element={<Ofertas />} />
               <Route path="/login" element={<Login />} />
               <Route path="/registro" element={<Registro />} />
+              <Route path="/misCompras" element={<ComprasCliente/>} />
             </Route>
           </Route>
 

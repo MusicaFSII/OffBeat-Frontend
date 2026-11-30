@@ -101,8 +101,6 @@ function Login() {
 
       if (response.ok) {
         iniciarSesion(data);
-      } else if (response.status === 404) {
-        setError(data.error || 'Esta cuenta de Google no esta registrada. Registrate primero con el mismo correo');
       } else {
         setError(data.error || 'No se pudo iniciar sesion con Google');
       }

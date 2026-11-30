@@ -1,0 +1,12 @@
+.botonExcel{
+    background: var(--moss) !important;
+    color: var(--cream) !important;
+    border: none !important;
+    box-shadow: none;
+    transition: background-color 0.2s ease;
+}
+
+.botonExcel:hover:not(:disabled){
+    background: var(--mustard) !important;
+    color: var(--coffee) !important;
+}

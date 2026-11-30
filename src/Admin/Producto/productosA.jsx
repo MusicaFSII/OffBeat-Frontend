@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
 import './registroProductos.css';
+import BotonExcel, { FORMATO_PESOS } from '../BotonExcel/BotonExcel';
 
 const CAMPO_ARCHIVO = 'imagen';
 
@@ -51,7 +52,6 @@ export default function ProductosAdmin() {
       dialogRef.current.showModal();
     }
   };
-
 
   const cargarProductos = async () => {
     try {
@@ -232,10 +232,43 @@ export default function ProductosAdmin() {
     }
   };
 
+  const hojasExcel = () => [
+    {
+      nombre: 'Productos',
+      encabezados: ['Código', 'Nombre', 'Descripción', 'Categoría', 'Stock', 'Precio', 'Imagen', '¿En oferta?', '% Oferta'],
+      filas: productos.map(p => [
+        p.codigo,
+        p.nombre,
+        p.descripcion,
+        p.nombreCategoria,
+        p.stock,
+        p.precio,
+        //una imagen en base64 supera el máximo de texto de una celda
+        p.imagenUrl?.startsWith('data:') ? 'Imagen incrustada' : p.imagenUrl,
+        p.enOferta ? 'SÍ' : 'NO',
+        p.porcOferta
+      ]),
+      formatos: { 5: FORMATO_PESOS }
+    }
+  ];
+
   return (
     <div className="container-fluid flex-grow-1 p-0">
       <div className="row m-0 min-vh-80">
         <div className="p-4">
+          {/*botones sobre la tabla*/}
+          <div className="d-flex flex-wrap justify-content-end gap-2 mb-3">
+            <button className="btn btn-success button-nuevo-producto" id="ventana-ingreso-productos" onClick={abrirAgregar}>
+              Agregar producto
+            </button>
+
+            <BotonExcel
+              nombreArchivo="productos"
+              obtenerHojas={hojasExcel}
+              disabled={cargando || productos.length === 0}
+            />
+          </div>
+
           <table className="table">
             <thead>
               <tr>
@@ -296,10 +329,6 @@ export default function ProductosAdmin() {
               )}
             </tbody>
           </table>
-
-          <button className="btn btn-success button-nuevo-producto" id="ventana-ingreso-productos" onClick={abrirAgregar}>
-            Agregar producto
-          </button>
 
           <dialog id="cuadro-ingreso-productos" ref={dialogRef} onClose={limpiarFormulario}>
             <form className="cuadro-registro" id="forma-ingreso-productos" onSubmit={handleSubmit}>

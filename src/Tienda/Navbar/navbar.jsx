@@ -12,6 +12,7 @@ function NavigationBar() {
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState(obtenerUsuario());
   const { totalProductos } = useContext(CarritoContext);
+  const rutaCuenta = usuario?.rol === 'admin' ? '/dashboard' : '/misCompras';
 
   useEffect(() => {
     setUsuario(obtenerUsuario());
@@ -49,7 +50,7 @@ function NavigationBar() {
           {usuario ? (
             <div className="user-logged-container">
               <Link
-                to="/login"
+                to={rutaCuenta}
                 className="user-profile-link"
                 title="Mi Cuenta"
               >

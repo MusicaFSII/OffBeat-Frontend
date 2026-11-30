@@ -5,6 +5,7 @@ import Card from 'react-bootstrap/Card';
 import Form from 'react-bootstrap/Form';
 import { BsFileEarmarkPdf, BsSearch } from "react-icons/bs";
 import html2pdf from 'html2pdf.js';
+import BotonExcel, { FORMATO_PESOS } from '../BotonExcel/BotonExcel';
 
 //headers con el token de la sesion
 const obtenerHeaders = () => {
@@ -55,6 +56,39 @@ export default function Ordenes() {
   const formatearFecha = (fecha) =>
     fecha ? new Date(fecha).toLocaleString('es-CL')  : '';
 
+  //exporta las ordenes visibles (respeta el filtro de usuario)
+  const hojasExcel = () => [
+    {
+      nombre: 'Ordenes',
+      encabezados: ['N° Orden', 'Fecha', 'Cliente', 'Correo', 'Teléfono', 'Calle', 'Dpto', 'Comuna', 'Región', 'Indicaciones', 'Total'],
+      filas: comprasFiltradas.map(c => [
+        c.id,
+        c.fecha ? new Date(c.fecha) : '',
+        `${c.nombre ?? ''} ${c.apellido ?? ''}`.trim(),
+        c.correo,
+        c.telefono,
+        c.calle,
+        c.depo,
+        c.comuna,
+        c.region,
+        c.indicacion,
+        Number(c.total)
+      ]),
+      formatos: { 10: FORMATO_PESOS }
+    },
+    {
+      nombre: 'Detalle',
+      encabezados: ['N° Orden', 'Producto', 'Precio', 'Cantidad', 'Subtotal'],
+      filas: comprasFiltradas.flatMap(c =>
+        (c.detalles ?? []).map(item => {
+          const precio = item.producto?.precio ?? 0;
+          return [c.id, item.producto?.nombre, precio, item.cantidad, precio * item.cantidad];
+        })
+      ),
+      formatos: { 2: FORMATO_PESOS, 4: FORMATO_PESOS }
+    }
+  ];
+
   const descargarBoletaPDF = (compra) => {
     setCompraSeleccionada(compra);
     
@@ -98,6 +132,11 @@ export default function Ordenes() {
                 ))}
               </Form.Select>
             </div>
+            <BotonExcel
+              nombreArchivo="ordenes"
+              obtenerHojas={hojasExcel}
+              disabled={comprasFiltradas.length === 0}
+            />
           </Card.Header>
           <Card.Body>
             <Table className="table-bordered tabla_historial" responsive>

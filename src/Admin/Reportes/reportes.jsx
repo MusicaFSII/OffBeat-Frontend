@@ -5,6 +5,7 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import { BsExclamationTriangle, BsBoxSeam, BsCheckCircle, BsXCircle } from "react-icons/bs";
 import './reporte.css';
+import BotonExcel, { FORMATO_PESOS } from '../BotonExcel/BotonExcel';
 
 function Reportes() {
   const [productosCriticos, setProductosCriticos] = useState([]);
@@ -32,10 +33,35 @@ function Reportes() {
     }
   };
 
+  const hojasExcel = () => [
+    {
+      nombre: 'Reporte',
+      encabezados: ['Métrica', 'Cantidad', '', ''],
+      filas: [
+        ['Total Productos', totalProductos],
+        ['Productos en Stock', productosEnStock],
+        ['Productos Agotados', productosAgotados],
+        [],
+        ['Productos Críticos'],
+        ['ID', 'Nombre', 'Stock Actual', 'Precio'],
+        ...productosCriticos.map(p => [p.codigo, p.nombre, p.stock, p.precio ?? 0])
+      ],
+      formatos: { 3: FORMATO_PESOS },
+      filtro: false
+    }
+  ];
+
   return (
     <main className="container my-4">
       <div className="wireframe-box p-4 mb-5 tabla_historial rounded shadow-sm">
-        <h2 className="titulo mb-4">Reportes de Inventario</h2>
+        <div className="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-4">
+          <h2 className="titulo mb-4">Reportes de Inventario</h2>
+          <BotonExcel
+            nombreArchivo="reporte_inventario"
+            obtenerHojas={hojasExcel}
+            disabled={totalProductos === 0}
+          />
+        </div>
 
         {/*tarjeta productos*/}
         <Row xs={1} md={3} className="g-4 mb-4">
